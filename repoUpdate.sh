@@ -7,14 +7,14 @@ ls ~/Compile/ipks/*.ipk 2> /dev/null | grep -v argon | while read FILE; do
 	rm ${NAME}_*.ipk 2> /dev/null
 	mv ${FILE} ./
 done
-chmod -Rf -x *.ipk *.spk
+chmod -Rf -x *.ipk *.apk
 
 #############################################################################################
 # Repository creation code for IPK packages
 #############################################################################################
 # Define the variables needed:
 SCRIPT="$HOME/Compile/openwrt-24.10.8-x86/scripts/ipkg-make-index.sh"
-KEY="$HOME/Compile/openWrtUsign.key"
+KEY="$HOME/Compile/openwrt/openWrtUsign.key"
 
 function mkhash()
 {
@@ -50,16 +50,16 @@ function apk_package()
 	CUR=$(sha256sum *.apk 2> /dev/null | sha256sum)
 	OLD=$(cat .hash.txt 2> /dev/null)
 	if [[ "${CUR}" == "${OLD}" ]]; then
-		popd 2> /dev/null
+		popd > /dev/null
 		return
 	fi
 	echo "${CUR}" > .hash.txt
 
     # Run the indexer using purely relative local targets (*.apk)
-    $HOME/Compile/openwrt/staging_dir/host/bin/apk mkndx \
-        --root "$HOME/Compile/openwrt" \
-        --keys-dir "$HOME/GitHub/Builder/keys/" \
-        --sign "$HOME/GitHub/Builder/keys/local-private-key.pem" \
+    $HOME/Compile/openwrt/router/staging_dir/host/bin/apk mkndx \
+        --root "$HOME/Compile/openwrt/nas" \
+        --keys-dir "$HOME/Compile/Builder-Router/keys/" \
+        --sign "$HOME/Compile/Builder-Router/keys/local-private-key.pem" \
         --output packages.adb \
         --allow-untrusted \
         *.apk
@@ -70,4 +70,5 @@ function apk_package()
 
 apk_package apk/all
 apk_package apk/aarch64_cortex-a53
+apk_package apk/aarch64_cortex-a72
 apk_package apk/x86_64
