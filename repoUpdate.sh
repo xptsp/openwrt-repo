@@ -58,8 +58,8 @@ function apk_package()
     # Run the indexer using purely relative local targets (*.apk)
     $HOME/Compile/openwrt/router/staging_dir/host/bin/apk mkndx \
         --root "$HOME/Compile/openwrt/nas" \
-        --keys-dir "$HOME/Compile/Builder/Router/keys/" \
-        --sign "$HOME/Compile/Builder/Router/keys/local-private-key.pem" \
+        --keys-dir "$HOME/GitHub/Builder-Router/keys/" \
+        --sign "$HOME/GitHub/Builder-Router/keys/local-private-key.pem" \
         --output packages.adb \
         --allow-untrusted \
         *.apk
