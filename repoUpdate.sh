@@ -43,8 +43,8 @@ function mkpackage()
 #############################################################################################
 function apk_package()
 {
-    # Save current directory and jump into the target package directory
-    pushd "$1" > /dev/null
+	# Save current directory and jump into the target package directory
+	pushd "$1" > /dev/null
 
 	# Return if calculated sha256sum hash has changed: 	
 	CUR=$(sha256sum *.apk 2> /dev/null | sha256sum)
@@ -55,20 +55,23 @@ function apk_package()
 	fi
 	echo "${CUR}" > .hash.txt
 
-    # Run the indexer using purely relative local targets (*.apk)
-    $HOME/Compile/openwrt/router/staging_dir/host/bin/apk mkndx \
-        --root "$HOME/Compile/openwrt/nas" \
-        --keys-dir "$HOME/GitHub/Builder-Router/keys/" \
-        --sign "$HOME/GitHub/Builder-Router/keys/local-private-key.pem" \
-        --output packages.adb \
-        --allow-untrusted \
-        *.apk
+	# Run the indexer using purely relative local targets (*.apk)
+	echo -n "$1: "
+	$HOME/Compile/openwrt/router/staging_dir/host/bin/apk mkndx \
+		--root "$HOME/Compile/openwrt/nas" \
+		--keys-dir "$HOME/GitHub/Builder-Router/keys/" \
+		--sign "$HOME/GitHub/Builder-Router/keys/local-private-key.pem" \
+		--output packages.adb \
+		--allow-untrusted \
+		*.apk
 
-    # Return to your original working directory
-    popd > /dev/null
+	# Return to your original working directory
+	popd > /dev/null
 }
 
-apk_package apk/all
-apk_package apk/aarch64_cortex-a53
-apk_package apk/aarch64_cortex-a72
-apk_package apk/x86_64
+{
+	apk_package apk/all
+	apk_package apk/aarch64_cortex-a53
+	apk_package apk/aarch64_cortex-a72
+	apk_package apk/x86_64
+} | column -t -o " "
